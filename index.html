@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pentru Alesia ❤️</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  font-family: Arial, sans-serif;
+  background: radial-gradient(circle at top, #ffe0ec, #ff6fa3);
+  overflow:hidden;
+}
+
+/* 🌌 fundal */
+#stars{
+  position:fixed;
+  width:100%;
+  height:100%;
+  background:#000;
+  z-index:-2;
+}
+
+/* ❤️ animatii */
+.heart, .star{
+  position:fixed;
+  top:-20px;
+  pointer-events:none;
+  z-index:0;
+  animation: fall linear forwards;
+}
+
+.heart{ color:#ff4d6d; font-size:18px; }
+.star{ color:white; font-size:14px; }
+
+@keyframes fall{
+  0%{ transform:translateY(0); opacity:1; }
+  100%{ transform:translateY(110vh) rotate(360deg); opacity:0; }
+}
+
+/* 📖 carte */
+.book{
+  width:340px;
+  height:460px;
+  position:relative;
+}
+
+.page{
+  width:100%;
+  height:100%;
+  position:absolute;
+  background:white;
+  border-radius:20px;
+  box-shadow:0 30px 70px rgba(0,0,0,0.25);
+  padding:18px;
+  box-sizing:border-box;
+
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+
+.page.active{ display:flex; }
+
+h2{ color:#d6336c; margin-bottom:10px; }
+
+img{
+  width:75%;
+  max-height:180px;
+  object-fit:cover;
+  border-radius:14px;
+  margin:10px 0;
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* 🔘 butoane */
+.controls{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:10px;
+  z-index:9999;
+}
+
+button{
+  padding:10px 14px;
+  border:none;
+  border-radius:10px;
+  background:#d6336c;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* 🎵 muzica */
+.musicBtn{
+  position:fixed;
+  top:15px;
+  right:15px;
+  z-index:9999;
+}
+</style>
+</head>
+
+<body>
+
+<div id="stars"></div>
+
+<!-- 🎵 audio + BUTON (revenit) -->
+<audio id="music" src="muzica/song.mp3" loop></audio>
+<button class="musicBtn" onclick="playMusic()">🎵</button>
+
+<div class="book">
+
+<div class="page" id="p1"></div>
+<div class="page" id="p2"></div>
+<div class="page" id="p3"></div>
+<div class="page" id="p4"></div>
+<div class="page" id="p5"></div>
+<div class="page" id="p6"></div>
+<div class="page" id="p7"></div>
+<div class="page" id="p8"></div>
+<div class="page" id="p9"></div>
+<div class="page" id="p10"></div>
+<div class="page" id="p11"></div>
+<div class="page" id="p12"></div>
+<div class="page" id="p13"></div>
+<div class="page" id="p14"></div>
+<div class="page" id="p15"></div>
+
+</div>
+
+<div class="controls">
+  <button onclick="back()">Înapoi</button>
+  <button onclick="next()">Înainte</button>
+</div>
+
+<script>
+let current = 1;
+const total = 15;
+
+/* 💖 TEXTELE TALE (NU AM MODIFICAT NIMIC) */
+const pages = {
+  1: { title:"❤️ Alesia ❤️", img:"poze/1.jpg", text:"Aici începe povestea noastră... Cea mai frumoasa zi..." },
+
+  2: { title:"💌 Primul ‘Bună’", text:"Momentul care a schimbat totul si noi doi ne am ciocnit unul de celalt pentru prima data, chiar ciocnit.. :)" },
+
+  3: { title:"🌙 Distanța", img:"poze/3.jpg", text:"Aici erai departe, dar tot te simteam aproape ❤️" },
+
+  4: { title:"✨ Zâmbetul tău", img:"poze/asa.jpg", text:"Îl țin minte mereu, nu m as putea plictisii de al privii si de a ma simtii mandru ca datorita mie esti fericita si chiar si acum cum citesti asta esti :) sper..." },
+
+  5: { title:"💖 Amintiri", img:"poze/5.jpg", text:"Momente frumoase împreună, aici am simtit ca traiesc asa cum mi am dorit mereu, si stiu ca si tu, dulceato" },
+
+  6: { title:"🌸 Dor", text:"Uneori doare, dar e frumos. Dorul ne intristeaza dar n ar trebui, pentru ca ne vom avea din nou, mereu o vom face, promit ca va fi pentru o eternitate" },
+
+  7: { title:"🌙 Noaptea", text:"Mă gândesc la tine, si tu o faci, abia astept sa ti spun noapte buna si sa ti sarut fruntea" },
+
+  8: { title:"💌 Moment special", text:"Nu-l voi uita niciodată, nu voi uita cum ne am simtit atingandu ne fara sa avem retineri, nu voi uita cum manutele noastre erau peste tot pe noi si ne sarutam si muscam" },
+
+  9: { title:"💖 Amintire", img:"poze/5.jpg", text:"Rămâne în suflet pentru totdeauna!! Nu pot uita asta niciodata❤️❤️" },
+
+  10:{ title:"🌙 Dor real", text:"Ne este asa dor incat daca ar fi dupa noi, nu ne am mai da drumul. Dar exact cum spune piesa asta:) la piept sa te strang... ❤️" },
+
+  11:{ title:"✨ Liniște", text:"Imi oferi toata linistea de care am nevoie, mereu te voi alege si dori❤️ cu mine vei fi in siguranra mereu" },
+
+  12:{ title:"❤️ Adevăr", text:"Daca ar fi dupa mine, te as tine langa mine pentru totdeauna, dar vei vedea ca totul va fi bine, am incredere in noi ❤️❤️" },
+
+  13:{ title:"💖 Promisiune", text:"Iti promit ca voi fi aici pentru totdeauna, si vei vedea ca vom fi bine impreuna, cum spuneam aseara, noi doi impotriva lumii ❤️" },
+
+  14:{ title:"💌 Gând final", text:"Unele povești nu se termină niciodată... Ci sunt facute sa fie continuate de a lungul anilor, povestea noastra!❤️" },
+
+  15:{ title:"❤️ Final", img:"poze/15.jpg", text:"Te iubesc, si mereu o voi face.❤️ Sper ca ti a placut, acum fi bucura ma si trimite mi video de pe burtica dand din picioruse si fundulet, asa cum te bucuri :) ❤️❤️" }
+};
+
+/* 📄 RENDER */
+function render(n){
+  for(let i=1;i<=total;i++){
+    let p = document.getElementById("p"+i);
+
+    if(pages[i]){
+      p.innerHTML = `
+        <h2>${pages[i].title || ""}</h2>
+        ${pages[i].img ? `<img src="${pages[i].img}">` : ""}
+        <p>${pages[i].text || ""}</p>
+      `;
+    }
+
+    p.classList.remove("active");
+  }
+
+  document.getElementById("p"+n).classList.add("active");
+}
+
+function next(){
+  if(current < total){
+    current++;
+    render(current);
+  }
+}
+
+function back(){
+  if(current > 1){
+    current--;
+    render(current);
+  }
+}
+
+render(current);
+
+/* 🎵 FADE-IN MUZICĂ */
+function playMusic(){
+  const m = document.getElementById("music");
+  m.play();
+  let v = 0;
+  m.volume = 0;
+
+  const fade = setInterval(()=>{
+    if(v < 1){
+      v += 0.05;
+      m.volume = v;
+    } else {
+      clearInterval(fade);
+    }
+  },200);
+}
+
+/* ❤️ inimioare + ✨ stele */
+function heart(){
+  const el = document.createElement("div");
+  el.className="heart";
+  el.innerText="❤";
+  el.style.left=Math.random()*100+"vw";
+  el.style.animationDuration=(3+Math.random()*4)+"s";
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),7000);
+}
+
+function star(){
+  const el = document.createElement("div");
+  el.className="star";
+  el.innerText="✨";
+  el.style.left=Math.random()*100+"vw";
+  el.style.animationDuration=(3+Math.random()*4)+"s";
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),7000);
+}
+
+setInterval(heart,700);
+setInterval(star,1200);
+</script>
+
+</body>
+</html>
